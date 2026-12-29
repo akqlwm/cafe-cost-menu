@@ -1,0 +1,81 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'"><title>메뉴 원가 계산기</title><style>*{box-sizing:border-box;word-break:keep-all;font-variant-numeric:tabular-nums}
+body{margin:auto;padding:0 5vw 60px;max-width:1320px;font:16px/1.5 'Malgun Gothic',sans-serif;color:#121212;background:#fff;letter-spacing:-.035em}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{border-bottom:2px solid;padding:20px 0;font-size:20px;font-weight:900}
+i{display:inline-block;width:18px;height:18px;border-radius:50% 50% 50% 0;transform:rotate(45deg);background:#ff4d2e;margin-right:10px}
+small{font-size:14px}h1{font-size:clamp(28px,3.6vw,52px);letter-spacing:-.065em;line-height:1.17;margin:30px 0}h2{font-size:20px;margin:0}
+main{display:grid;grid-template-columns:4fr 5fr;gap:5vw;align-items:start}
+section,aside{min-width:0}button,select,input,textarea,a{font:inherit;letter-spacing:inherit;border-radius:8px;border:1px solid #121212;padding:10px 12px;color:#121212;background:white;max-width:100%;min-width:0}
+button,a{cursor:pointer;font-weight:bold;text-decoration:none;display:inline-block}button:hover,a:hover{outline:2px solid #ff4d2e}
+.action,button[aria-pressed=true],footer{color:white;background:#121212}
+button:disabled{cursor:not-allowed;text-decoration:line-through}
+input,textarea{width:100%;display:block}textarea{resize:vertical;min-height:132px;white-space:pre}
+label{display:block;font-size:14px;font-weight:bold;margin:10px 0}input,textarea{font-size:16px;font-weight:400;margin:4px 0}
+:focus-visible{outline:3px solid #ff4d2e;outline-offset:1px}
+nav{margin-bottom:14px;flex-wrap:wrap}nav button{font-size:14px;flex:1;padding:10px 2px}
+.free{display:grid;grid-template-columns:1.6fr 1fr;gap:4px 8px;margin:8px 0 16px}
+footer{margin:42px 0;padding:28px;border-radius:16px}footer strong{font-size:24px}footer a{margin-right:10px}
+#err:not(:empty){border-left:5px solid #ff4d2e;padding:8px}
+#stats{max-height:240px;overflow:auto}#stats div{border-bottom:1px solid;padding:8px 0;overflow-wrap:anywhere}
+.sheet{container-type:inline-size;outline:1px solid #121212;margin:2px auto 20px}
+.paper{height:145cqw;display:grid;grid-template-columns:repeat(2,1fr);grid-auto-rows:32cqw;gap:2cqw;padding:4cqw}
+article{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1cqw;text-align:center;padding:1.2cqw;border:1px dashed;min-width:0;overflow-wrap:anywhere;font-size:2.4cqw;line-height:1.2}
+article b{font-size:4cqw}article strong{font-size:5cqw;letter-spacing:-.04em}article s{font-size:2.6cqw}
+article em{font-style:normal;font-weight:bold;border-bottom:1cqw solid #ff4d2e}
+.label article,.pair article:nth-child(even){height:21cqw;align-self:center;border:1px solid;border-radius:3cqw;gap:.5cqw}
+.label article b,.pair article:nth-child(even) b{font-size:3.2cqw}
+.label article strong,.pair article:nth-child(even) strong{font-size:3.6cqw}
+.label .paper{grid-auto-rows:21cqw}
+.menu .paper{display:block}
+.menu article{display:grid;grid-template-columns:1fr auto;border:none;border-bottom:1px solid;height:12cqw;text-align:left;gap:0}
+.menu strong,.menu b{font-size:3.6cqw}.menu span{grid-column:1/-1}
+.menu h2{font-size:6cqw;height:12cqw;border-bottom:1cqw solid #ff4d2e}
+.pair .paper{height:auto}.pair article:nth-child(odd){border-top:1cqw solid #ff4d2e}
+@media screen and (max-width:800px){main{display:block}header{padding:12px 0}h1{margin:18px 0}aside{margin-top:20px}footer{padding:18px}footer strong{font-size:20px}}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+body{padding:0;margin:0;max-width:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+header,h1,section,footer,nav,aside>.row{display:none!important}main{display:block}
+.sheet{width:190mm;outline:0;margin:0;break-after:page;break-inside:avoid}.sheet:last-child{break-after:auto}
+.paper{height:276mm}
+}
+article>*{max-width:100%;white-space:nowrap;letter-spacing:normal}
+.menu article{grid-template-columns:51% 49%}.menu strong{text-align:right}
+.label article{font-size:2.1cqw}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}label{min-width:0}select{display:block;width:100%;margin-top:4px}fieldset{min-width:0;border:none;border-top:1px solid;padding:10px 0;margin:20px 0}output{display:block;background:#f5f5f5;padding:12px;font-weight:bold}mark{background:#ff4d2e;padding:3px}.sheet{container-type:inline-size}article>*{min-width:0}.menu h2{margin:0}footer a{padding:6px}textarea{min-height:240px}button{margin:6px 0}
+</style><header><div><i></i>메뉴 원가 계산기</div></header><main><section><p>세무·회계 신고용 장부가 아닙니다.</p><div class=grid><label>목표 원가율 (%)<input id=goal type=number min=0.01 max=100 step=any required value=30></label><label>배달 수수료율 (%)<input type=number min=0 max=100 step=any placeholder="정산서 기준"></label></div><small>배달 수수료율은 정산서에서 확인하세요. 재료 원가에는 반영하지 않습니다.</small>
+<h1>01 재료 단가</h1><div id=goods></div><h1>02 메뉴별 원가</h1><div id=recipes></div><h1>인쇄 설정</h1><label>메뉴판 제목<input id=shop maxlength=13 value="메뉴"></label><label>출력 형식<select id=stylePick><option>메뉴판</option><option>가격표</option></select></label><button class=action id=go>A4 인쇄 / PDF 저장</button><p id=msg></p></section><aside id=preview></aside></main><footer>엑셀 키트 19,900원 · 채널별 마진과 발주 요약 <a href="mailto:elzpal09@gmail.com">elzpal09@gmail.com</a></footer><script>
+const BUY_URL='';
+const money=v=>v.toLocaleString('ko-KR',{maximumFractionDigits:3})+'원'
+function show(rows,error){
+preview.replaceChildren();msg.textContent=error||(!rows.length?'메뉴명과 판매가를 입력하세요.':'');go.disabled=!!msg.textContent
+let label=stylePick.selectedIndex,n=label?12:9,paper
+function add(parent,tag,text,cls=''){let node=document.createElement(tag);node.textContent=text;node.className=cls;parent.append(node);return node}
+rows.forEach(([name,v],i)=>{
+if(i%n===0){paper=add(add(preview,'div','',label?'sheet label':'sheet menu'),'div','','paper');if(!label)add(paper,'h2',shop.value)}
+let art=add(paper,'article','');add(art,'b',name);add(art,'strong',money(v))})
+document.querySelectorAll('article>*').forEach(e=>{e.style.justifySelf=e.tagName==="B"?"start":"end";let x=parseFloat(getComputedStyle(e).fontSize),w=e.parentElement.clientWidth*(label?.85:.46);while(e.scrollWidth>Math.min(w,e.clientWidth+1)&&x>3){x-=.25;e.style.fontSize=x+'px'}e.style.fontSize=x/preview.clientWidth*100+'cqw'})
+}
+go.onclick=()=>{if([...document.querySelectorAll('input')].every(e=>e.reportValidity()))print()}
+const list=Array.from({length:5},(_,i)=>i),num=(txt,val='',max='')=>'<label>'+txt+'<input type=number min=0 step=any value="'+val+'" '+max+'></label>'
+goods.innerHTML=list.map(i=>'<fieldset><h2>재료 '+(i+1)+'</h2><div class=grid><label>재료명<input maxlength=15></label><label>단위<select><option>g</option><option>ml</option><option>개</option></select></label>'+num('구매가 (원)')+num('구매 수량')+num('로스율 (%)',0,'max=100')+'</div><output></output></fieldset>').join('')
+recipes.innerHTML=[1,2].map(i=>'<fieldset><h2>메뉴 '+i+'</h2><div class=grid><label>메뉴명<input maxlength=24></label>'+num('판매가 (원)','','max=999999999')+list.map(j=>num('<span></span>')).join('')+'</div><output></output></fieldset>').join('')
+function update(){
+let rows=[],units=[],names=[],error=''
+goods.querySelectorAll('fieldset').forEach((f,i)=>{
+let [a,b,c,d]=f.querySelectorAll('input'),u=f.querySelector('select').value
+let price=a.value.trim()&&b.value!==''&&+c.value>0&&[b,c,d].every(e=>e.validity.valid)?b.value/c.value*(1+d.value/100):null
+units.push(price);names.push((a.value||'재료 '+(i+1))+' ('+u+')')
+f.querySelector('output').textContent=price===null?'단가 —':'1'+u+'당 '+money(price)})
+recipes.querySelectorAll('fieldset').forEach(f=>{
+f.querySelectorAll('span').forEach((e,i)=>e.textContent=names[i])
+let [a,b,...qty]=f.querySelectorAll('input'),v=+b.value,o=f.querySelector('output')
+if(a.value.trim()&&v>0&&Number.isInteger(v))rows.push([a.value.trim(),v])
+else if(a.value||b.value)error='메뉴명과 원 단위 판매가를 확인하세요.'
+if(qty.some((e,i)=>+e.value&&(units[i]===null||+e.value<0))){o.textContent='재료명과 구매가, 수량을 확인하세요.';return}
+let cost=qty.reduce((s,e,i)=>s+e.value*units[i],0)
+if(!qty.some(e=>+e.value)||!goal.validity.valid){o.textContent='1인분 투입량과 목표 원가율을 입력하세요.';return}
+o.innerHTML='재료비 '+money(cost)+' · 원가율 '+(v>0?(cost/v*100).toFixed(2)+'%':'—')+'<br>권장가 '+money(Math.ceil(cost/goal.value-1e-10)*100)+(v>0&&cost/v*100>+goal.value+1e-10?' <mark>목표 초과</mark>':'')})
+show(rows,error)}
+document.oninput=update;window.onresize=update;update()</script></html>
